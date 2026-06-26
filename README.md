@@ -7,3 +7,9 @@ docker compose ps
 mvn clean -DskipTests package
 mvn -DskipTests -Pnative native:compile
 mvn clean native:compile -X 
+# clean project
+mvn clean
+# install visio studio code build tools for windows compilation
+https://visualstudio.microsoft.com/downloads/?q=build+tools
+
+

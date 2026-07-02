@@ -11,10 +11,13 @@ import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.service.annotation.GetExchange;
+import org.springframework.web.service.registry.ImportHttpServices;
 
 import java.util.Collection;
 import java.util.Map;
 
+@ImportHttpServices(CatFactsClient.class)
 @SpringBootApplication
 public class DemoApplication {
 
@@ -29,24 +32,30 @@ public class DemoApplication {
 
 }
 
+interface CatFactsClient {
+
+  @GetExchange("https://www.catfacts.net/api")
+	CatFacts facts();
+}
+
 
 @Component
-class CatFactsClient {
-
-  private final RestClient http;
-
-  CatFactsClient(RestClient.Builder http) {
-    this.http = http.build();
-  }
-
-  CatFacts facts() {
-    return http.get()
-        .uri("https://www.catfacts.net/api")
-        .retrieve()
-        .body(CatFacts.class);
-  }
-
-}
+//class CatFactsClient {
+//
+//  private final RestClient http;
+//
+//  CatFactsClient(RestClient.Builder http) {
+//    this.http = http.build();
+//  }
+//
+//  CatFacts facts() {
+//    return http.get()
+//        .uri("https://www.catfacts.net/api")
+//        .retrieve()
+//        .body(CatFacts.class);
+//  }
+//
+//}
 
 record CatFacts(Collection<CatFact> facts) {
 }

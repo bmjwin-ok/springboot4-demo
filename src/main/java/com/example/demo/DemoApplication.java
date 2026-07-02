@@ -6,6 +6,8 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.jdbc.core.dialect.JdbcPostgresDialect;
 import org.springframework.data.repository.ListCrudRepository;
+import org.springframework.resilience.annotation.EnableResilientMethods;
+import org.springframework.resilience.annotation.Retryable;
 import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,7 +18,9 @@ import org.springframework.web.service.registry.ImportHttpServices;
 
 import java.util.Collection;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 
+@EnableResilientMethods
 @ImportHttpServices(CatFactsClient.class)
 @SpringBootApplication
 public class DemoApplication {
@@ -35,7 +39,7 @@ public class DemoApplication {
 interface CatFactsClient {
 
   @GetExchange("https://www.catfacts.net/api")
-	CatFacts facts();
+  CatFacts facts();
 }
 
 
@@ -66,6 +70,7 @@ record CatFact(String fact) {
 @Controller
 @ResponseBody
 class CatsController {
+  private final AtomicInteger counter = new AtomicInteger(0);
 
   private final CatFactsClient catFactsClient;
 
@@ -74,7 +79,13 @@ class CatsController {
   }
 
   @GetMapping("/cats")
+  @Retryable(maxRetries = 5, includes = IllegalStateException.class)
   CatFacts getCats() {
+    if (this.counter.incrementAndGet() < 5) {
+      IO.println("oops!");
+      throw new IllegalStateException("Simulated failure for testing resilience");
+    }
+    IO.println("success!");
     return catFactsClient.facts();
   }
 }

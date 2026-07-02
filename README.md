@@ -12,4 +12,7 @@ mvn clean
 # install visio studio code build tools for windows compilation
 https://visualstudio.microsoft.com/downloads/?q=build+tools
 
+# check the 1.0 response by curl
+curl -H"x-dogs-version: 1.0" http:/localhost:8080/dogs
+curl -H"x-dogs-version: 1.1" http:/localhost:8080/dogs
 

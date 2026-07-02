@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.util.Collection;
+import java.util.Map;
 
 @SpringBootApplication
 public class DemoApplication {
@@ -36,9 +37,18 @@ class DogController {
 		this.dogRepository = dogRepository;
 	}
 
-	@GetMapping("/dogs")
-	Collection<Dog> getDogs() {
+	@GetMapping(value = "/dogs", version = "1.0")
+	Collection<Dog> getDogsv10() {
 		return dogRepository.findAll();
+	}
+
+	@GetMapping(value = "/dogs", version = "1.1")
+	Collection<Map<String, Object>> dogsv11() {
+		return dogRepository.findAll().stream()
+				.map(dog -> Map.of(
+						"id", (Object)dog.id(),
+						"fullName", dog.name()))
+				.toList();
 	}
 
 	Collection<Dog> getDogsByName(String name) {

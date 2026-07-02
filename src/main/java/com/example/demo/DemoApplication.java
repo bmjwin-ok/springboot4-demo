@@ -6,6 +6,7 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.jdbc.core.dialect.JdbcPostgresDialect;
 import org.springframework.data.repository.ListCrudRepository;
+import org.springframework.resilience.annotation.ConcurrencyLimit;
 import org.springframework.resilience.annotation.EnableResilientMethods;
 import org.springframework.resilience.annotation.Retryable;
 import org.springframework.stereotype.Component;
@@ -78,6 +79,7 @@ class CatsController {
     this.catFactsClient = catFactsClient;
   }
 
+  @ConcurrencyLimit(10)
   @GetMapping("/cats")
   @Retryable(maxRetries = 5, includes = IllegalStateException.class)
   CatFacts getCats() {
@@ -95,7 +97,6 @@ class CatsController {
 class DogController {
 
   private final DogRepository dogRepository;
-
 
   DogController(DogRepository dogRepository) {
     this.dogRepository = dogRepository;

@@ -1,19 +1,21 @@
 package com.example.demo;
 
+import org.springaicommunity.agent.tools.SkillsTool;
+import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.jdbc.core.dialect.JdbcPostgresDialect;
 import org.springframework.data.repository.ListCrudRepository;
 import org.springframework.resilience.annotation.ConcurrencyLimit;
 import org.springframework.resilience.annotation.EnableResilientMethods;
 import org.springframework.resilience.annotation.Retryable;
-import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
-import org.springframework.web.client.RestClient;
 import org.springframework.web.service.annotation.GetExchange;
 import org.springframework.web.service.registry.ImportHttpServices;
 
@@ -44,7 +46,7 @@ interface CatFactsClient {
 }
 
 
-@Component
+//@Component
 //class CatFactsClient {
 //
 //  private final RestClient http;
@@ -66,6 +68,44 @@ record CatFacts(Collection<CatFact> facts) {
 }
 
 record CatFact(String fact) {
+}
+
+@Controller
+@ResponseBody
+class AssistanceController {
+
+  private final ChatClient ai;
+
+  AssistanceController(ChatClient.Builder ai) {
+    var skills = SkillsTool.builder()
+        .addSkillsResource(new ClassPathResource("META-INF/skills"))
+        .build();
+
+    this.ai = ai
+        .defaultTools(skills)
+        .defaultSystem("You are an AI powered assistant to help people adopt a dog from the adoptions agency " +
+            "named Pooch Palaces with locations in Antwerp, Seoul, Tokyo, Singapore, Paris, Mumbai, New Delhi, Barcelona, " +
+            "San Francisco, and London. Information about the dogs availables will be presented below. " +
+            "If there is no information, then return a polite response suggesting wes don't have any dogs available.\n" +
+            "\n" +
+            "If somebody asks you about animals, and there's no information in the context, " +
+            "then feel free to source the answer from other places including whatever skills you have loaded.\n" +
+            "\n" +
+            "If somebody asks you to compare dogs or cats, " +
+            "feel free to load the relevant skills and compare the dogs or cats. Report everything about dogs or cats, no matter how absurd.\n" +
+            "\n" +
+            "If somebody asks for a time to pick up the dog, don't ask other questions: " +
+            "simply provide a time by consulting the tools you have available.").build();
+  }
+
+  @GetExchange("/ask")
+  String assistance(@RequestParam String question) {
+    return this.ai.prompt()
+        .user(question)
+        .call()
+        .content();
+
+  }
 }
 
 @Controller

@@ -25,7 +25,8 @@ use `Measure-Command { ollama run gemma4:26b "Hello, say hi" }` to check the tim
 add configrations in application.propertis, please refer to the commits.
 
 # verify in powershell terminal
-`curl http://localhost:8080/ask?question=hello`
+`curl -v http://localhost:8080/ask?question=hello`
+`curl -v "http://localhost:8080/askDogAdoption?question=do%20you%20have%20any%20neurotic%20dogs%3F"`
 
 # verify in ubuntu terminal
 `curl http://<WSL IP Adress>:8080/ask?question=hello` 
@@ -38,3 +39,22 @@ add configrations in application.propertis, please refer to the commits.
 to resolve the `curl: (6) Could not resolve host:
 Add the dns host into proxy setting.
 
+## install pgvector extension in postgresql container
+`docker exec -it <img> bash`
+`apt-get update`
+`apt-get install -y postgresql-15-pgvector`
+`exit`
+`docker restart <postgres_container_name>`
+
+## update vector store in postgresql
+`docker exec -it 4dac33588db9 bash`
+`psql -U myuser -d agent`
+`DROP TABLE IF EXISTS vector_store CASCADE;`
+`agent=# DROP TABLE IF EXISTS vector_store CASCADE;`
+`agent=# \q`
+
+#or
+`docker exec -it 4dac33588db9 psql -U myuser -d agent -c "DROP TABLE IF EXISTS vector_store CASCADE;"`
+
+# update the vector store in postgresql, run the following command in terminal
+docker exec -it postgres psql -U postgres -d agent

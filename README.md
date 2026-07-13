@@ -32,6 +32,7 @@ add configrations in application.propertis, please refer to the commits.
 `curl http://<WSL IP Adress>:8080/ask?question=hello` 
 `http <WSL IP Adress>:8080/ask question=="should i adopt a dog or a cat?"`
 `http <WSL IP Adress>:8080/ask question=="do you have any neurotic dogs?"`
+`http <WSL IP Adress>:8080/ask question=="when could I pickup the dog Prancher(id45) from the Pooch Palace?"`
 
 # install httpie in ubuntu 
 `sudo apt install httpie`
